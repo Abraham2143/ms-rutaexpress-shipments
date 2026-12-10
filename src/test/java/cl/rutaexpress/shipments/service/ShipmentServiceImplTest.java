@@ -90,9 +90,7 @@ class ShipmentServiceImplTest {
     }
 
     @BeforeEach
-    void setUp() {
-        service = new ShipmentServiceImpl(repository, catalogClient, events);
-    }
+    void setUp() { service = new ShipmentServiceImpl(repository, catalogClient, events, null); }
 
     @Test
     void createsShipmentInCreatedStatus() {

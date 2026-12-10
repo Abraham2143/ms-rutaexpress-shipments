@@ -29,12 +29,14 @@ public class ShipmentServiceImpl implements ShipmentService {
     private final ShipmentRepository repository;
     private final CatalogClient catalogClient;
     private final ApplicationEventPublisher events;
+    private final GpsSimulationService gpsSimulationService;
 
     public ShipmentServiceImpl(ShipmentRepository repository, CatalogClient catalogClient,
-                               ApplicationEventPublisher events) {
+                               ApplicationEventPublisher events, GpsSimulationService gpsSimulationService) {
         this.repository = repository;
         this.catalogClient = catalogClient;
         this.events = events;
+        this.gpsSimulationService = gpsSimulationService;
     }
 
     @Override
@@ -111,6 +113,10 @@ public class ShipmentServiceImpl implements ShipmentService {
 
         String cleanComment = (comment != null && !comment.isBlank()) ? comment.trim() : null;
         events.publishEvent(ShipmentNotification.from(saved, cleanComment));
+
+        if (targetStatus == ShipmentStatus.EN_RUTA) {
+            gpsSimulationService.simulateRoute(saved.getId());
+        }
 
         return ShipmentResponse.from(saved);
     }
