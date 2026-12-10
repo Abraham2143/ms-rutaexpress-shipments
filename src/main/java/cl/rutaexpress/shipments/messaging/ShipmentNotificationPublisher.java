@@ -25,6 +25,10 @@ public class ShipmentNotificationPublisher {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void publish(ShipmentNotification notification) {
+        sendDirect(notification);
+    }
+
+    public void sendDirect(ShipmentNotification notification) {
         try {
             var message = MessageBuilder.withBody(jsonMapper.writeValueAsBytes(notification))
                     .setContentType(MessageProperties.CONTENT_TYPE_JSON)
@@ -32,12 +36,9 @@ public class ShipmentNotificationPublisher {
                     .setDeliveryMode(MessageDeliveryMode.PERSISTENT)
                     .build();
             rabbitTemplate.send("cmd.direct", "email.send", message);
-            // Submission is not a publisher confirm or proof of consumer processing.
             LOG.info("shipmentId={} status={} result=notification_submitted",
                     notification.shipmentId(), notification.status());
         } catch (RuntimeException exception) {
-            // Oracle has already committed. Keep the REST outcome and omit sensitive details.
-            // There is no retry/outbox in this implementation; delivery can be lost.
             LOG.error("shipmentId={} status={} result=notification_publish_failed error={}",
                     notification.shipmentId(), notification.status(), exception.getClass().getSimpleName());
         }
