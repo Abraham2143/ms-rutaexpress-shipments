@@ -11,11 +11,20 @@ public record ShipmentGpsEventV1(
         double lat,
         double lng,
         double speedKmh,
+        int progressPercent,
         boolean nearDestination,
-        String occurredAt
+        String occurredAt,
+        String timestamp
 ) {
     public static ShipmentGpsEventV1 of(Long shipmentId, String trackingNumber, String status,
                                         double lat, double lng, double speedKmh, boolean nearDestination) {
+        return of(shipmentId, trackingNumber, status, lat, lng, speedKmh, nearDestination ? 80 : 50, nearDestination);
+    }
+
+    public static ShipmentGpsEventV1 of(Long shipmentId, String trackingNumber, String status,
+                                        double lat, double lng, double speedKmh,
+                                        int progressPercent, boolean nearDestination) {
+        String now = Instant.now().toString();
         return new ShipmentGpsEventV1(
                 "gps-" + UUID.randomUUID(),
                 shipmentId,
@@ -24,8 +33,10 @@ public record ShipmentGpsEventV1(
                 lat,
                 lng,
                 speedKmh,
+                progressPercent,
                 nearDestination,
-                Instant.now().toString()
+                now,
+                now
         );
     }
 }
